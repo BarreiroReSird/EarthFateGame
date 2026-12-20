@@ -1,35 +1,90 @@
-<div class="general">
-  <div class="screen">
-    <div class="left">
-      <div class="myP"></div>
+<section class="app-page create-page">
+  <div class="create-layout">
+    <div class="preview" role="img" aria-label="Knight character artwork">
+      <div class="preview-caption">
+        <span class="eyebrow">New hero</span>
+        <strong>Your knight awaits</strong>
+      </div>
     </div>
-    <div class="right">
-      <p class="text title">
-        Here, you will create your character, you have 30 points to do so!
+
+    <div class="create-card surface">
+      <span class="eyebrow">Character creation</span>
+      <h1>Build your knight</h1>
+      <p class="muted intro">
+        You have 30 points to spend between attack, defence and experience.
+        Choose carefully, then confirm your hero.
       </p>
 
-      <p class="text cn b3">Character name:</p>
-      <input type="text" class="text cn b4" #name />
+      <div class="alert alert--error" role="alert" *ngIf="errorText">{{ errorText }}</div>
+      <div class="alert alert--success" role="status" *ngIf="infoText">{{ infoText }}</div>
 
-      <p class="text other1 b1">Atk:</p>
-      <input type="number" class="text other1 b2" #atk />
+      <div class="field">
+        <label for="char-name">Character name</label>
+        <input id="char-name" type="text" placeholder="e.g. Sir Roland" #name />
+      </div>
 
-      <p class="text other2 b1">Def:</p>
-      <input type="number" class="text other2 b2" #lp />
+      <div class="stat-grid">
+        <div class="stat-row">
+          <div>
+            <strong>ATK</strong>
+            <span class="muted">Attack power</span>
+          </div>
+          <input
+            type="number"
+            min="0"
+            step="1"
+            value="0"
+            aria-label="Attack points"
+            #atk
+          />
+        </div>
 
-      <p class="text other3 b1">Exp:</p>
-      <input type="number" class="text other3 b2" #int />
+        <div class="stat-row">
+          <div>
+            <strong>DEF</strong>
+            <span class="muted">Health and defence</span>
+          </div>
+          <input
+            type="number"
+            min="0"
+            step="1"
+            value="0"
+            aria-label="Defence points"
+            #lp
+          />
+        </div>
 
-      <button class="btn" (click)="pointsCheck(atk, lp, int, bba, bbr)" #bba>
-        Check!
-      </button>
-      <button
-        class="btn buttonBlock"
-        (click)="createChar(name, atk, int, lp)"
-        #bbr
-      >
-        Ready!
-      </button>
+        <div class="stat-row">
+          <div>
+            <strong>EXP</strong>
+            <span class="muted">Battle intelligence</span>
+          </div>
+          <input
+            type="number"
+            min="0"
+            step="1"
+            value="0"
+            aria-label="Experience points"
+            #int
+          />
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn--ghost" type="button" (click)="pointsCheck(atk, lp, int, bbr, bba)" #bba>
+          Check points
+        </button>
+        <button
+          class="btn btn--primary buttonBlock"
+          type="button"
+          [disabled]="loading"
+          (click)="createChar(name, atk, int, lp)"
+          #bbr
+        >
+          <span class="spinner" *ngIf="loading" aria-hidden="true"></span>
+          {{ loading ? 'Creating...' : 'Ready!' }}
+        </button>
+      </div>
     </div>
   </div>
-</div>
+</section>

@@ -25,6 +25,15 @@ export class EvolutionComponent implements OnInit {
 
   router: Router;
 
+  loading = false;
+  errorText = '';
+  infoText = '';
+
+  clearMessages() {
+    this.errorText = '';
+    this.infoText = '';
+  }
+
   upNumber(nb: HTMLInputElement) {
     let x = 0;
     let y: string;
@@ -48,9 +57,14 @@ export class EvolutionComponent implements OnInit {
   }
 
   upgradeTime(nbA: HTMLInputElement, nbE: HTMLInputElement, nbD: HTMLInputElement) {
+    this.clearMessages();
+
+    if (this.loading) {
+      return;
+    }
 
     if (!this.canTrainToday()) {
-      alert('You can only train once a day. Come back tomorrow!');
+      this.errorText = 'You can only train once a day. Come back tomorrow!';
       return;
     }
 
@@ -68,6 +82,7 @@ export class EvolutionComponent implements OnInit {
 
     /* upgrade */
     if (tot == 3) {
+      this.loading = true;
       this.loginService.upgradeStats(
         this.playerService.player.id,
         parseInt(this.playerService.player.atk) + xVal,
@@ -75,10 +90,15 @@ export class EvolutionComponent implements OnInit {
         parseInt(this.playerService.player.health) + zVal).
         subscribe(() => {
           localStorage.yourapp_date = new Date().toLocaleDateString();
+          this.loading = false;
+          this.infoText = 'Training complete! Your knight is stronger.';
           this.charStats();
+        }, (err: any) => {
+          this.loading = false;
+          this.errorText = err?.error?.error || 'Could not upgrade your knight. Please try again.';
         });
     } else {
-      alert('Values are not 3!');
+      this.errorText = 'Values must add up to exactly 3 points!';
     }
   }
 
@@ -89,6 +109,8 @@ export class EvolutionComponent implements OnInit {
     this.loginService.charStats(this.playerService.player.id).subscribe((character: any) => {
       this.playerService.setCharacter(character);
       this.load();
+    }, () => {
+      this.errorText = 'Could not load your character stats. Please try again.';
     });
   }
 
@@ -97,12 +119,11 @@ export class EvolutionComponent implements OnInit {
     let atk = document.getElementById('atk');
     let def = document.getElementById('def');
     let exp = document.getElementById('exp');
-    user.innerText = this.playerService.player.name;
-    atk.innerText = this.playerService.player.atk;
-    def.innerText = this.playerService.player.health;
-    exp.innerText = this.playerService.player.intelligence;
+    if (user) user.innerText = this.playerService.player.name;
+    if (atk) atk.innerText = this.playerService.player.atk;
+    if (def) def.innerText = this.playerService.player.health;
+    if (exp) exp.innerText = this.playerService.player.intelligence;
     console.log(this.playerService.player.name, this.playerService.player.atk, this.playerService.player.health, this.playerService.player.intelligence);
   }
 
 }
-
