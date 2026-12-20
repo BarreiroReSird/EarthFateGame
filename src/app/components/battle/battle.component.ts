@@ -129,10 +129,11 @@ export class BattleComponent implements OnInit {
     let yk = this.knightInteligence * this.knightInitialAtck;
     let zk = this.knightInteligence * this.knightInitialLife;
 
-    let dragonFightAtk = this.dragonInitialAtck + yd;
+    // Minimum 1 damage per hit so a 0 ATK/INT build can never stall the fight.
+    let dragonFightAtk = Math.max(1, this.dragonInitialAtck + yd);
     let dragonFightDef = this.dragonInitialLife + zd;
-    let knightFightAtk = this.dragonInitialAtck + yk;
-    let knightFightDef = this.dragonInitialLife + zk;
+    let knightFightAtk = Math.max(1, this.knightInitialAtck + yk);
+    let knightFightDef = this.knightInitialLife + zk;
     console.log(dragonFightAtk, '> dragonFightAtk');
     console.log(dragonFightDef, '> dragonFightDef');
     console.log(knightFightAtk, '> knightFightAtk');
@@ -141,8 +142,12 @@ export class BattleComponent implements OnInit {
     this.fight2(knightImage, dragonImage);
 
     setTimeout(() => {
-    while (dead == 'noOne') {
-
+    // Hard cap on rounds: the loop is synchronous, so an unbounded while
+    // would freeze the tab if neither side could deal damage.
+    const maxRounds = 1000;
+    let rounds = 0;
+    while (dead == 'noOne' && rounds < maxRounds) {
+        rounds++;
 
         dragonFightDef = dragonFightDef - knightFightAtk;
         console.log(dragonFightDef, '> Remaining life');
@@ -171,6 +176,12 @@ export class BattleComponent implements OnInit {
           this.isDead = false;
           console.log("knight life:", knightFightDef);
         }
+    }
+
+    if (dead == 'noOne') {
+      console.log("Round cap reached, battle drawn");
+      alert("The battle ended in a draw!");
+      dead = 'draw';
     }
     }, 4000);
   }

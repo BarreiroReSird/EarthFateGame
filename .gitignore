@@ -54,3 +54,6 @@ Thumbs.db
 .env
 .env.local
 .env.*.local
+
+# Local working notes (never commit)
+local/

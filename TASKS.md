@@ -39,5 +39,7 @@ New: JSON body on auth, JWT token on protected routes
 
 ### Response format
 
+Note: the old payload below uses the dead PHP backend's Portuguese field names (`Nome`, `Vida`, `ID_Player`, ...) — historical reference only, not pending work.
+
 Old: `{ "code": 200, "data": { "Nome": "...", "Atk": 60, "Int": 40, "Vida": 250, "ID_Player": "..." } }`
 New: `{ "id": "...", "name": "...", "atk": 60, "intelligence": 40, "health": 250, "isMonster": false, "img": "hero.png", "idPlayer": "..." }`
