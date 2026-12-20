@@ -1,18 +1,154 @@
-<div class="fbd">
-  <h1 class="title">Login here! or if you don't have an account, Register!</h1>
-  <div class="container" id="container">
-	  <div class="formContainer registerContainer">
-			<h1 class="subtitle">Create Account</h1>
-			<input class="txt" type="text" placeholder="Username" #userR/>
-			<input class="txt" type="password" placeholder="Password" #passR/>
-			<input class="txt" type="password" placeholder="Password Confirm" #passCR/>
-			<button class="btn" (click)="register(userR.value, passR.value, passCR)">Sign Up</button>
-	  </div>
-	  <div class="formContainer loginContainer">
-			<h1 class="subtitle">Sign in</h1>
-			<input class="txt" type="text" placeholder="Username" #user/>
-			<input class="txt" type="password" placeholder="Password" #pass/>
-			<button class="btn" (click)="login(user.value, pass.value)">Sign In</button>
-	  </div>
+<section class="app-page auth-page">
+  <div class="auth-layout">
+    <aside class="auth-hero">
+      <span class="eyebrow">Earth Fate</span>
+      <h1>Forge your legend.</h1>
+      <p class="muted">
+        A simple knight, a world of dragons, and one fate. Sign in to continue
+        your campaign or create a new hero and begin the fight for Earth.
+      </p>
+      <ul class="perks">
+        <li>Battle dragons from around the world</li>
+        <li>Train your knight every day</li>
+        <li>Climb the ranks and become a Lord</li>
+      </ul>
+    </aside>
+
+    <div class="auth-card surface">
+      <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+        <span
+          class="tab-indicator"
+          [class.is-right]="mode === 'register'"
+          aria-hidden="true"
+        ></span>
+        <button
+          type="button"
+          role="tab"
+          [class.is-active]="mode === 'login'"
+          [attr.aria-selected]="mode === 'login'"
+          (click)="switchMode('login')"
+        >
+          Sign In
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [class.is-active]="mode === 'register'"
+          [attr.aria-selected]="mode === 'register'"
+          (click)="switchMode('register')"
+        >
+          Create Account
+        </button>
+      </div>
+
+      <div class="alert alert--error" role="alert" *ngIf="errorText">
+        {{ errorText }}
+      </div>
+
+      <div class="auth-form" *ngIf="mode === 'login'">
+        <div class="auth-heading">
+          <h2>Welcome back</h2>
+          <p class="muted">Sign in to continue your campaign.</p>
+        </div>
+
+        <div class="field">
+          <label for="login-user">Username</label>
+          <input
+            id="login-user"
+            type="text"
+            placeholder="Your username"
+            autocomplete="username"
+            #user
+          />
+        </div>
+
+        <div class="field">
+          <label for="login-pass">Password</label>
+          <input
+            id="login-pass"
+            type="password"
+            placeholder="Your password"
+            autocomplete="current-password"
+            #pass
+            (keyup.enter)="login(user.value, pass.value)"
+          />
+        </div>
+
+        <button
+          class="btn btn--primary btn--block"
+          type="button"
+          [disabled]="loading"
+          (click)="login(user.value, pass.value)"
+        >
+          <span class="spinner" *ngIf="loading" aria-hidden="true"></span>
+          {{ loading ? 'Signing in...' : 'Sign In' }}
+        </button>
+
+        <p class="auth-foot muted">
+          New to Earth Fate?
+          <button class="link-btn" type="button" (click)="switchMode('register')">
+            Create an account
+          </button>
+        </p>
+      </div>
+
+      <div class="auth-form" *ngIf="mode === 'register'">
+        <div class="auth-heading">
+          <h2>Create your account</h2>
+          <p class="muted">Start as a knight and grow into a legend.</p>
+        </div>
+
+        <div class="field">
+          <label for="register-user">Username</label>
+          <input
+            id="register-user"
+            type="text"
+            placeholder="Choose a username"
+            autocomplete="username"
+            #userR
+          />
+        </div>
+
+        <div class="field">
+          <label for="register-pass">Password</label>
+          <input
+            id="register-pass"
+            type="password"
+            placeholder="Choose a password"
+            autocomplete="new-password"
+            #passR
+          />
+        </div>
+
+        <div class="field">
+          <label for="register-pass-confirm">Confirm password</label>
+          <input
+            id="register-pass-confirm"
+            type="password"
+            placeholder="Repeat your password"
+            autocomplete="new-password"
+            #passCR
+            (keyup.enter)="register(userR.value, passR.value, passCR)"
+          />
+        </div>
+
+        <button
+          class="btn btn--primary btn--block"
+          type="button"
+          [disabled]="loading"
+          (click)="register(userR.value, passR.value, passCR)"
+        >
+          <span class="spinner" *ngIf="loading" aria-hidden="true"></span>
+          {{ loading ? 'Creating account...' : 'Sign Up' }}
+        </button>
+
+        <p class="auth-foot muted">
+          Already have an account?
+          <button class="link-btn" type="button" (click)="switchMode('login')">
+            Sign in
+          </button>
+        </p>
+      </div>
+    </div>
   </div>
-</div>
+</section>
