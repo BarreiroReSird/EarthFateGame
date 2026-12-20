@@ -41,6 +41,14 @@ export class BattleComponent implements OnInit {
   knightInteligence: number = 0;
 
   isDead: boolean = false;
+  errorText: string = '';
+  resultType: 'win' | 'lose' | 'draw' | '' = '';
+  resultText: string = '';
+
+  dismissResult() {
+    this.resultType = '';
+    this.resultText = '';
+  }
 
   hideGif(getReady: HTMLElement) {
     getReady.classList.remove("hideGif");
@@ -60,6 +68,8 @@ export class BattleComponent implements OnInit {
     this.loginService.charStats(this.playerService.player.id).subscribe((character: any) => {
       this.playerService.setCharacter(character);
       this.load();
+    }, () => {
+      this.errorText = 'Could not load your knight stats. Please try again.';
     });
   }
 
@@ -74,6 +84,8 @@ export class BattleComponent implements OnInit {
       this.adversaryService.player.img = data.img;
       this.adversaryService.player.idPlayer = data.idPlayer;
       this.load();
+    }, () => {
+      this.errorText = 'Could not find an opponent. Please try again.';
     });
   }
 
@@ -99,6 +111,7 @@ export class BattleComponent implements OnInit {
   fightTime(knightImage: HTMLElement, dragonImage: HTMLElement) {
 
     let dead: string = 'noOne';
+    this.dismissResult();
 
     this.dragonInitialLife = this.adversaryService.player.health;
     this.dragonInitialAtck = this.adversaryService.player.atk;
@@ -155,7 +168,8 @@ export class BattleComponent implements OnInit {
         if (dragonFightDef <= 0) {
             this.isDead = true;
             console.log("Dragon dead");
-            alert("You Win! The Dragon is dead!");
+            this.resultType = 'win';
+            this.resultText = 'The dragon is dead. Earth is a little safer because of you.';
             dead = 'dragon';
             return;
         } else {
@@ -169,7 +183,8 @@ export class BattleComponent implements OnInit {
         if (knightFightDef <= 0) {
             this.isDead = true;
             console.log("Knight dead");
-            alert("You Lose! The dragon has slain you!");
+            this.resultType = 'lose';
+            this.resultText = 'The dragon has slain you. Train harder and try again.';
             dead = 'knight';
             return;
         } else {
@@ -180,7 +195,8 @@ export class BattleComponent implements OnInit {
 
     if (dead == 'noOne') {
       console.log("Round cap reached, battle drawn");
-      alert("The battle ended in a draw!");
+      this.resultType = 'draw';
+      this.resultText = 'Neither fighter could land the final blow. The battle ended in a draw.';
       dead = 'draw';
     }
     }, 4000);
@@ -196,10 +212,6 @@ export class BattleComponent implements OnInit {
       dragonImage.classList.toggle("animate__bounce");
     }, 2000);
     }
-  }
-
-  closetB() {
-
   }
 
 }

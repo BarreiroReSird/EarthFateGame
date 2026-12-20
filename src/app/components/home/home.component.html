@@ -1,8 +1,45 @@
-<div class="general">
-  <div class="screen">
-    <p class="topText opa">Earth Fate</p>
-    <p class="botText opa">Earth Fate - a free online game! In Earth Fate, a simple knight (you) tries to save the Earth by battling powerful dragons (other online users) all over the Earth! Train and battle, to defeat every dragon on the face of the Earth! Cleanse the planet of evil and don't give up until you become a Lord!</p>
+<section class="app-page home">
+  <div class="hero">
+    <div class="hero-copy">
+      <span class="eyebrow">Online fantasy RPG</span>
+      <h1>Earth Fate</h1>
+      <p class="lead">
+        Earth Fate is a free online game. In Earth Fate, a simple knight (you)
+        tries to save the Earth by battling powerful dragons (other online
+        users) all over the Earth. Train and battle to defeat every dragon on
+        the face of the Earth. Cleanse the planet of evil and don't give up
+        until you become a Lord!
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn--primary" routerLink="/battle">Enter Battle</a>
+        <a class="btn btn--ghost" routerLink="/evolution">Train Knight</a>
+      </div>
+
+      <div class="features">
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">01</span>
+          <h3>Battle Dragons</h3>
+          <p>Challenge other players in fast, turn-based duels.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">02</span>
+          <h3>Train Daily</h3>
+          <p>Spend three points a day to grow stronger.</p>
+        </article>
+        <article class="feature">
+          <span class="feature-icon" aria-hidden="true">03</span>
+          <h3>Become a Lord</h3>
+          <p>Cleanse the land and rise through the ranks.</p>
+        </article>
+      </div>
+    </div>
+
+    <div class="hero-art" role="img" aria-label="A knight standing before a fantasy landscape">
+      <div class="hero-badge">
+        <span class="eyebrow">Welcome back</span>
+        <strong>{{ playerService.player.name || playerService.username || 'Knight' }}</strong>
+      </div>
+    </div>
   </div>
-</div>
-
-
+</section>

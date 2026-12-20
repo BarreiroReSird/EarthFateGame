@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
 export class HomeComponent implements OnInit {
 
   constructor(
-    private playerService: PlayersService,
+    public playerService: PlayersService,
     private router: Router
   ) { }
 

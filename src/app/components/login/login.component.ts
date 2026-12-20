@@ -24,7 +24,34 @@ export class LoginComponent implements OnInit {
 
   router: Router;
 
+  mode: 'login' | 'register' = 'login';
+  loading = false;
+  errorText = '';
+
+  switchMode(mode: 'login' | 'register') {
+    if (this.loading) {
+      return;
+    }
+    this.mode = mode;
+    this.errorText = '';
+  }
+
+  clearError() {
+    this.errorText = '';
+  }
+
   login(user: any, pass: any) {
+    if (this.loading) {
+      return;
+    }
+    this.errorText = '';
+
+    if (!user || !pass) {
+      this.errorText = 'Please enter your username and password.';
+      return;
+    }
+
+    this.loading = true;
     this.loginService.login(user, pass).subscribe(
       (data: any) => {
         this.playerService.token = data.token;
@@ -33,6 +60,7 @@ export class LoginComponent implements OnInit {
         this.playerService.saveSession();
         this.loginService.myCharacters().subscribe(
           (characters: any) => {
+            this.loading = false;
             if (characters.length > 0) {
               this.playerService.setCharacter(characters[0]);
               this.router.navigate(['/home']);
@@ -41,13 +69,15 @@ export class LoginComponent implements OnInit {
             }
           },
           (err: any) => {
+            this.loading = false;
             this.playerService.clearSession();
-            alert(this.errorMessage(err));
+            this.errorText = this.errorMessage(err);
           }
         );
       },
       (err: any) => {
-        alert(this.errorMessage(err));
+        this.loading = false;
+        this.errorText = this.errorMessage(err);
       }
     );
   }
@@ -70,19 +100,33 @@ export class LoginComponent implements OnInit {
   }
 
   register(user: any, pass: any, passC: HTMLInputElement) {
-    if (pass == passC.value) {
-      this.loginService.register(user, pass).subscribe((data: any) => {
-        this.playerService.token = data.token;
-        this.playerService.username = user;
-        this.playerService.playerID = data.id;
-        this.playerService.saveSession();
-        this.router.navigate(['/creation']);
-      }, (err: any) => {
-        alert(this.errorMessage(err));
-      });
-    } else {
-      alert("Invalid password data! Please try again with the correct data!");
+    if (this.loading) {
+      return;
     }
+    this.errorText = '';
+
+    if (!user || !pass) {
+      this.errorText = 'Please enter a username and password.';
+      return;
+    }
+
+    if (pass !== passC.value) {
+      this.errorText = "Passwords do not match. Please try again.";
+      return;
+    }
+
+    this.loading = true;
+    this.loginService.register(user, pass).subscribe((data: any) => {
+      this.playerService.token = data.token;
+      this.playerService.username = user;
+      this.playerService.playerID = data.id;
+      this.playerService.saveSession();
+      this.loading = false;
+      this.router.navigate(['/creation']);
+    }, (err: any) => {
+      this.loading = false;
+      this.errorText = this.errorMessage(err);
+    });
   }
 
 }

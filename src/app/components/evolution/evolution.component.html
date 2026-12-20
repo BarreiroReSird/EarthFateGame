@@ -1,30 +1,75 @@
-<div class="general">
-  <div class="screen">
-    <p class="text title p1">This is the gym, you can upgrade your knight here every day, three points per day.</p>
-    <div class="char"></div>
-    <div class="atk">
-      <div class="left" (click)='downNumber(nbA)'></div>
-      <div class="mid">ATK</div>
-      <div class="right" (click)='upNumber(nbA)'></div>
-      <input value="0" readonly="readonly" class="txtI pa"  #nbA>
+<section class="app-page evo-page">
+  <div class="evo-layout">
+    <div class="evo-portrait" role="img" aria-label="Knight artwork">
+      <div class="portrait-caption">
+        <span class="eyebrow">Evolution</span>
+        <strong id="user">Player Name</strong>
+      </div>
     </div>
-    <div class="def">
-      <div class="left" (click)='downNumber(nbD)'></div>
-      <div class="mid">DEF</div>
-      <div class="right" (click)='upNumber(nbD)'></div>
-      <input value="0" readonly="readonly" class="txtI pd" #nbD>
+
+    <div class="evo-card surface">
+      <span class="eyebrow">The gym</span>
+      <h1>Train your knight</h1>
+      <p class="muted intro">
+        This is the gym, you can upgrade your knight here every day, three
+        points per day.
+      </p>
+
+      <div class="alert alert--error" role="alert" *ngIf="errorText">{{ errorText }}</div>
+      <div class="alert alert--success" role="status" *ngIf="infoText">{{ infoText }}</div>
+
+      <div class="trainer">
+        <div class="train-row">
+          <span class="train-label">ATK</span>
+          <button class="step-btn" type="button" (click)="downNumber(nbA)" aria-label="Decrease attack points">-</button>
+          <input readonly="readonly" class="train-value" value="0" aria-label="Attack points to add" #nbA />
+          <button class="step-btn" type="button" (click)="upNumber(nbA)" aria-label="Increase attack points">+</button>
+        </div>
+
+        <div class="train-row">
+          <span class="train-label">DEF</span>
+          <button class="step-btn" type="button" (click)="downNumber(nbD)" aria-label="Decrease defence points">-</button>
+          <input readonly="readonly" class="train-value" value="0" aria-label="Defence points to add" #nbD />
+          <button class="step-btn" type="button" (click)="upNumber(nbD)" aria-label="Increase defence points">+</button>
+        </div>
+
+        <div class="train-row">
+          <span class="train-label">EXP</span>
+          <button class="step-btn" type="button" (click)="downNumber(nbE)" aria-label="Decrease experience points">-</button>
+          <input readonly="readonly" class="train-value" value="0" aria-label="Experience points to add" #nbE />
+          <button class="step-btn" type="button" (click)="upNumber(nbE)" aria-label="Increase experience points">+</button>
+        </div>
+      </div>
+
+      <div class="stats-panel">
+        <span class="panel-title">Current stats</span>
+        <div class="stat-pill">
+          <span>ATK</span>
+          <strong id="atk">?</strong>
+        </div>
+        <div class="stat-pill">
+          <span>DEF</span>
+          <strong id="def">?</strong>
+        </div>
+        <div class="stat-pill">
+          <span>EXP</span>
+          <strong id="exp">?</strong>
+        </div>
+      </div>
+
+      <button
+        class="btn btn--primary btn--block"
+        type="button"
+        [disabled]="loading"
+        (click)="upgradeTime(nbA, nbE, nbD)"
+      >
+        <span class="spinner" *ngIf="loading" aria-hidden="true"></span>
+        {{ loading ? 'Training...' : 'Upgrade' }}
+      </button>
+
+      <p class="hint muted">
+        Allocate exactly 3 points. You can train once per day.
+      </p>
     </div>
-    <div class="exp">
-      <div class="left" (click)='downNumber(nbE)'></div>
-      <div class="mid">EXP</div>
-      <div class="right" (click)='upNumber(nbE)'></div>
-      <input value="0" readonly="readonly" class="txtI pe" #nbE>
-    </div>
-    <p class="csInfo pt">Current Stats:</p>
-    <p class="csInfo pl1" >Atk:</p> <p id="atk" readonly="readonly" class="csInfo i1">?</p>
-    <p class="csInfo pl2" >Def:</p> <p id="def" readonly="readonly" class="csInfo i2">?</p>
-    <p class="csInfo pl3" >Exp:</p> <p id="exp" readonly="readonly" class="csInfo i3">?</p>
-    <p class="csInfo pn" id="user">Player Name</p>
-    <button class="btn" (click)='upgradeTime(nbA, nbE, nbD)'>Upgrade</button>
   </div>
-</div>
+</section>

@@ -1,14 +1,27 @@
-<div class="navbar">
-  <img
-    width="40"
-    alt="Logo"
-    src="https://d1yjjnpx0p53s8.cloudfront.net/styles/logo-thumbnail/s3/0007/7033/brand.gif?itok=GOWAkJCd"
-  />
-  <span>Welcome to Earth Fate</span>
-  <div class="navlinks" *ngIf="playerService.token">
-    <a [routerLink]="['home']" routerLinkActive="activePage">Home </a>
-    <a [routerLink]="['battle']" routerLinkActive="activePage">Battle </a>
-    <a [routerLink]="['evolution']" routerLinkActive="activePage">Evolution </a>
-    <button (click)="logout()">Leave Game</button>
-  </div>
-</div>
+<header class="navbar">
+  <a
+    class="brand"
+    [routerLink]="playerService.token ? '/home' : '/login'"
+    aria-label="Earth Fate home"
+  >
+    <img
+      width="40"
+      height="40"
+      alt="Earth Fate logo"
+      src="https://d1yjjnpx0p53s8.cloudfront.net/styles/logo-thumbnail/s3/0007/7033/brand.gif?itok=GOWAkJCd"
+    />
+    <span class="brand-text">
+      <strong>Earth Fate</strong>
+      <small>Knight vs. Dragons</small>
+    </span>
+  </a>
+
+  <nav class="navlinks" *ngIf="playerService.token" aria-label="Main navigation">
+    <a routerLink="/home" routerLinkActive="activePage">Home</a>
+    <a routerLink="/battle" routerLinkActive="activePage">Battle</a>
+    <a routerLink="/evolution" routerLinkActive="activePage">Evolution</a>
+    <button class="btn btn--danger logout" type="button" (click)="logout()">
+      Leave Game
+    </button>
+  </nav>
+</header>
