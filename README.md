@@ -1,74 +1,82 @@
 # EarthFate
 
-Author: Carlos Barreiro
+A free browser RPG by Carlos Barreiro. Create a character, train its stats, and fight other players' characters all over the world. Cleanse the planet of evil, one battle at a time.
 
-Browser game made with Angular 11. RPG style: create character, train stats and fight random characters.
+**Frontend:** Angular 11. **Backend:** [EarthFateApi](https://github.com/BarreiroReSird/EarthFateApi) (separate repository).
 
-Frontend: Angular 11.2.3
-Backend: API at localhost:3000/api/v1 (separate repository)
+## What this is & how the two repos connect
 
-## Setup
+This repository is the **game client**: everything you see and click in the browser. It stores nothing itself. Every login, character and battle result lives in the companion repository **EarthFateApi**, a small REST API.
 
-Install dependencies:
+They are two repos instead of one monorepo because the game is a static Angular app while the API is a Node.js server with its own database credentials, tests and deployment lifecycle. This separation lets the frontend be hosted anywhere (even as static files) while the backend evolves on its own.
+
+## Why it exists & the comeback story
+
+EarthFate started as a project built during my programming studies, backed by a small PHP API. That original API eventually disappeared, and the game was left unplayable.
+
+Rather than let it die, the project gets a full rebuild from scratch. This time it has a proper REST API, real authentication, tests and a cleaner structure. It is also a second chance to practice professional habits (validation, security headers, rate limits, documentation) on a codebase small enough to explain in an interview.
+
+## Try it (non-technical / beginners)
+
+> **Honest heads-up:** this is a developer project, not a downloadable game. To play it locally you must install a few free tools first. There is no way around that. If that sounds like too much, the short version is: the game only runs on your own computer, and someone has to set up the backend once.
+
+**What you need before anything else:**
+
+1. **Node.js** (the tool that runs the code). Install the LTS version from https://nodejs.org
+2. **The API repository** cloned next to this one, with its database configured. The [EarthFateApi README](https://github.com/BarreiroReSird/EarthFateApi) explains the one-time Google Sheets setup.
+
+**Then, once per repo:**
 
 ```bash
 npm install --legacy-peer-deps
 ```
 
-Start development server:
-
-```bash
-ng serve
-```
-
-Or start both frontend and backend together:
+**To play:**
 
 ```bash
 npm run start:all
 ```
 
-This runs Angular on `http://localhost:4200` and the API on `http://localhost:3000` in parallel.
+That single command starts **both** the game and the API at the same time. Open http://localhost:4200 in your browser, create an account, create your character, and start to battle.
 
-Open at `http://localhost:4200/`
+> Note: `start:all` expects `EarthFateApi` to be cloned as a sibling folder (`../EarthFateApi`). If it is elsewhere, start each project separately: `npm start` in the API folder and `ng serve` here.
 
-## Node.js 17+ OpenSSL Error
+## Technical overview (for developers & recruiters)
 
-Angular 11 uses an old webpack version that does not work with OpenSSL 3. The project `.npmrc` sets:
+### Stack
+
+- **Angular 11.2** (NgModule architecture, RxJS, Karma/Jasmine). Chosen for the era the project was written. `.npmrc` sets `node-options=--openssl-legacy-provider` so builds work on modern Node.
+- TypeScript ~4.1, TSLint, Protractor (the e2e scaffold is still present).
+
+### Architecture
 
 ```
-node-options=--openssl-legacy-provider
+src/app/
+├── components/    # login, home, navbar, createchar, evolution, battle
+├── guards/        # AuthGuard checks the JWT exp claim before routing
+└── services/      # LoginsService (HTTP), PlayersService (session/state),
+                   # AdversarysService (current opponent)
 ```
 
-If you still see the error, set it manually:
+- **API client:** `LoginsService` wraps every call to `/api/v1` (auth, characters CRUD, random opponent) with a `Bearer` JWT header.
+- **Session:** the JWT lives in `localStorage` (`ef_*` keys). `AuthGuard` decodes the `exp` claim on the client, and `PlayersService.isTokenExpired()` adds a local 24-hour check.
+- **Environments:** dev hits `http://localhost:3000/api/v1`; prod uses the relative `/api/v1` (same origin behind a reverse proxy).
 
-Windows PowerShell:
-```
-$env:NODE_OPTIONS="--openssl-legacy-provider"
-```
+### Game flow
 
-Linux / macOS:
-```
-export NODE_OPTIONS="--openssl-legacy-provider"
-```
+Login or register, pick or create a character (30 stat points), train stats once a day, then battle a random character. Battles resolve on the client in `battle.component.ts`.
 
-## Build
+### Build & tests
 
 ```bash
-ng build
+ng build                  # dev build -> dist/
+npm run build -- --prod   # production build
+npm test                  # Karma unit tests (currently only boilerplate specs)
+npm run lint              # TSLint
 ```
 
-Production build:
+### Known limitations
 
-```bash
-npm run build -- --prod
-```
-
-Output is in the `dist/` folder.
-
-## API URL
-
-Development: `environment.ts` uses `http://localhost:3000/api/v1`
-
-Production: `environment.prod.ts` uses `/api/v1`, assuming frontend and API are served from the same origin behind a reverse proxy.
-
-If the API is on a different domain, set the full URL in `environment.prod.ts` and add the frontend origin to the API's `CORS_ORIGIN`.
+- Angular 11, TSLint and Protractor are end of life. An upgrade is planned work, not a hidden problem.
+- The client currently supports a single active character per session.
+- See `TASKS.md` for the migration checklist. The personal backlog lives in `local/` (untracked).
