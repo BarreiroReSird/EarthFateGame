@@ -1,36 +1,112 @@
-<div class="general">
+<section class="app-page battle-page">
   <div class="battle hideGif" #getReady>
-    <div class="box1 boxShow" #getReady2>
-      <div class="char1 animate__animated" #battleRunLeft #knightImage></div>
-      <div id="myPlayer" class="name">Name</div>
-      <div class="hp ri">:HP</div>
-      <div id="mpHP" class="hp">HP: 0</div>
-      <div class="atk ri">:ATK</div>
-      <div id="mpAtk" class="atk">ATK: 0</div>
-      <div class="int ri">:INT</div>
-      <div id="mpInt" class="int">INT: 0</div>
+    <div class="battle-heading">
+      <span class="eyebrow">Arena</span>
+      <h1>Dragon duel</h1>
+      <p class="muted arena-hint">
+        Enter the arena, inspect your opponent, then start the fight.
+      </p>
     </div>
-    <div class="box2 boxShow" #getReady3>
-      <div class="char2 animate__animated" #battleRunRight #dragonImage></div>
-      <div id="adversary" class="name">Name</div>
-      <div class="hp li">HP:</div>
-      <div id="advHP" class="hp">HP: 0</div>
-      <div class="atk li">ATK:</div>
-      <div id="advAtk" class="atk">ATK: 0</div>
-      <div class="int li">INT:</div>
-      <div id="advInt" class="int">INT: 0</div>
+
+    <div class="alert alert--error banner" role="alert" *ngIf="errorText">
+      {{ errorText }}
     </div>
-    <button class="btn" (click)='hideGif(getReady)' (click)='boxShow(getReady2, getReady3, getReady4, getReady5)' #getReady5>Enter the fight</button>
-    <button class="btn2 buttonBlock" (click)='fightTime(knightImage, dragonImage)' #getReady4>Start the fight</button>
-    <!-- (click)='startFight(battleRunLeft, battleRunRight)'  -->
-    <div class="closetBox hideCloset">
-      <div class="silver"></div>
-      <div class="gold"></div>
-      <div class="lion"></div>
-      <div class="romeo"></div>
-      <div class="robin"></div>
-      <div class="spartacus"></div>
+
+    <div class="fighters">
+      <div class="box1 boxShow" #getReady2>
+        <div class="fighter-card">
+          <div
+            class="portrait char1 animate__animated"
+            #battleRunLeft
+            #knightImage
+            role="img"
+            aria-label="Your knight"
+          ></div>
+          <h2 id="myPlayer" class="name">Name</h2>
+          <div class="stat-list">
+            <div class="stat">
+              <span>HP</span>
+              <strong id="mpHP">0</strong>
+            </div>
+            <div class="stat">
+              <span>ATK</span>
+              <strong id="mpAtk">0</strong>
+            </div>
+            <div class="stat">
+              <span>INT</span>
+              <strong id="mpInt">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vs" aria-hidden="true">VS</div>
+
+      <div class="box2 boxShow" #getReady3>
+        <div class="fighter-card">
+          <div
+            class="portrait char2 animate__animated"
+            #battleRunRight
+            #dragonImage
+            role="img"
+            aria-label="Dragon opponent"
+          ></div>
+          <h2 id="adversary" class="name">Name</h2>
+          <div class="stat-list">
+            <div class="stat">
+              <span>HP</span>
+              <strong id="advHP">0</strong>
+            </div>
+            <div class="stat">
+              <span>ATK</span>
+              <strong id="advAtk">0</strong>
+            </div>
+            <div class="stat">
+              <span>INT</span>
+              <strong id="advInt">0</strong>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
-    <button class="btn3" >Closet</button>
+
+    <div class="battle-actions">
+      <button
+        class="btn btn--ghost enter-btn"
+        type="button"
+        (click)="hideGif(getReady)"
+        (click)="boxShow(getReady2, getReady3, getReady4, getReady5)"
+        #getReady5
+      >
+        Enter the fight
+      </button>
+      <button
+        class="btn btn--primary start-btn btn2 buttonBlock"
+        type="button"
+        (click)="fightTime(knightImage, dragonImage)"
+        #getReady4
+      >
+        Start the fight
+      </button>
+    </div>
+
+    <div
+      class="result-overlay"
+      *ngIf="resultText"
+      [class.result--win]="resultType === 'win'"
+      [class.result--lose]="resultType === 'lose'"
+      [class.result--draw]="resultType === 'draw'"
+    >
+      <div class="result-card surface" role="status" aria-live="polite">
+        <span class="eyebrow">Battle result</span>
+        <h2>
+          {{ resultType === 'win' ? 'Victory' : resultType === 'lose' ? 'Defeat' : 'Draw' }}
+        </h2>
+        <p class="muted">{{ resultText }}</p>
+        <button class="btn btn--ghost" type="button" (click)="dismissResult()">
+          Close result
+        </button>
+      </div>
+    </div>
   </div>
-</div>
+</section>
